@@ -1,0 +1,9 @@
+path: C:\Users\mikhail.torov\Desktop\TEST OpenCV\photoRecognition\dataset
+train: images/train
+val: images/val
+nc: 4
+names:
+  0: bolt
+  1: shim
+  2: screw
+  3: wye

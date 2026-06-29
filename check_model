@@ -1,0 +1,7 @@
+from ultralytics import YOLO
+
+model = YOLO('runs/detect/trained_model/weights/best.pt')
+
+print("📋 Что реально внутри модели:")
+for i, name in model.names.items():
+    print(f"   ID {i}: '{name}' (repr: {repr(name)})")

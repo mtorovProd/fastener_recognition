@@ -1,0 +1,74 @@
+import os
+import json
+
+# Загружаем классы
+with open('custom_classes.json', 'r', encoding='utf-8') as f:
+    classes = json.load(f)
+
+print(f"📋 Классы: {classes}\n")
+
+# Считаем файлы в каждой папке
+photos_dir = 'photos'
+labels_dir = 'corrected_labels'
+
+photo_files = set(f for f in os.listdir(photos_dir) 
+                  if f.lower().endswith(('.jpg', '.jpeg', '.png')))
+label_files = set(f.rsplit('.', 1)[0] + '.txt' 
+                  for f in os.listdir(labels_dir) 
+                  if f.endswith('.txt'))
+
+print(f"📸 Фото в '{photos_dir}': {len(photo_files)}")
+print(f"🏷️ Аннотаций в '{labels_dir}': {len(label_files)}")
+
+# Находим фото без аннотаций
+photos_without_labels = photo_files - set(f.replace('.txt', '') for f in label_files)
+print(f"\n❌ Фото БЕЗ аннотаций: {len(photos_without_labels)}")
+if photos_without_labels:
+    print("   Примеры:")
+    for f in sorted(photos_without_labels)[:10]:
+        print(f"      {f}")
+
+# Находим аннотации без фото
+labels_without_photos = set(f.replace('.txt', '') for f in label_files) - set(f.rsplit('.', 1)[0] for f in photo_files)
+print(f"\n❌ Аннотации БЕЗ фото: {len(labels_without_photos)}")
+if labels_without_photos:
+    print("   Примеры:")
+    for f in sorted(labels_without_photos)[:10]:
+        print(f"      {f}")
+
+# Проверяем пустые аннотации
+print(f"\n🔍 Проверка пустых аннотаций:")
+empty_labels = []
+for label_file in label_files:
+    filepath = os.path.join(labels_dir, label_file)
+    with open(filepath, 'r') as f:
+        content = f.read().strip()
+        if not content:
+            empty_labels.append(label_file)
+
+print(f"   Пустых аннотаций: {len(empty_labels)}")
+if empty_labels:
+    print("   Примеры:")
+    for f in sorted(empty_labels)[:10]:
+        print(f"      {f}")
+
+# Проверяем аннотации с малым количеством объектов
+print(f"\n🔍 Проверка аннотаций с малым количеством объектов:")
+small_labels = []
+for label_file in label_files:
+    filepath = os.path.join(labels_dir, label_file)
+    with open(filepath, 'r') as f:
+        lines = [l.strip() for l in f.readlines() if l.strip()]
+        if len(lines) < 2:  # меньше 2 объектов
+            small_labels.append((label_file, len(lines)))
+
+print(f"   Аннотаций с <2 объектов: {len(small_labels)}")
+if small_labels:
+    print("   Примеры:")
+    for f, count in sorted(small_labels, key=lambda x: x[1])[:10]:
+        print(f"      {f}: {count} объект(ов)")
+
+# Итоговая статистика
+valid_photos = photo_files & set(f.replace('.txt', '') for f in label_files)
+print(f"\n✅ Фото с валидными аннотациями: {len(valid_photos)}")
+print(f"❌ Фото отсеяно: {len(photo_files) - len(valid_photos)}")
